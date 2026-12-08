@@ -12,6 +12,7 @@ async function seed() {
   for (const hub of [
     { name: 'Ahmedabad Central', city: 'Ahmedabad', pincode: '380001', isOperational: true },
     { name: 'Anand Station Hub', city: 'Anand', pincode: '388001', isOperational: true },
+    { name: 'Bharuch Central', city: 'Bharuch', pincode: '392001', isOperational: true },
     { name: 'Vadodara Alkapuri', city: 'Vadodara', pincode: '390007', isOperational: false }
   ]) await Hub.updateOne({ name: hub.name, city: hub.city }, { $setOnInsert: hub }, { upsert: true, runValidators: true });
   const filename = path.join(__dirname, '../.local/demo-credentials.json');

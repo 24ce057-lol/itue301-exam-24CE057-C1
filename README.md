@@ -19,7 +19,7 @@ node server.js
 # Alternatively: npm start
 ```
 
-The seed creates three hubs, including one non-operational hub, and customer/agent demo accounts. Generated credentials are private in backend/.local/demo-credentials.json. Registration always creates a customer; agents cannot book customer parcels.
+The seed creates four hubs, including one non-operational hub, and customer/agent demo accounts. Generated credentials are private in backend/.local/demo-credentials.json. Registration always creates a customer; agents cannot book customer parcels.
 
 In another terminal:
 
