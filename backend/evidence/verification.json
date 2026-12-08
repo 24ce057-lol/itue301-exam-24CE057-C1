@@ -1,0 +1,534 @@
+{
+  "recordedAt": "2026-12-08T08:53:26.819Z",
+  "postman": {
+    "runner": "Newman 6.2.3 (Postman command-line collection runner)",
+    "requests": {
+      "total": 34,
+      "pending": 0,
+      "failed": 0
+    },
+    "assertions": {
+      "total": 76,
+      "pending": 0,
+      "failed": 0
+    },
+    "failures": 0,
+    "samples": [
+      {
+        "sample": 1,
+        "cache": "MISS",
+        "milliseconds": 135,
+        "status": 200
+      },
+      {
+        "sample": 1,
+        "cache": "HIT",
+        "milliseconds": 3,
+        "status": 200
+      },
+      {
+        "sample": 2,
+        "cache": "MISS",
+        "milliseconds": 141,
+        "status": 200
+      },
+      {
+        "sample": 2,
+        "cache": "HIT",
+        "milliseconds": 2,
+        "status": 200
+      },
+      {
+        "sample": 3,
+        "cache": "MISS",
+        "milliseconds": 159,
+        "status": 200
+      },
+      {
+        "sample": 3,
+        "cache": "HIT",
+        "milliseconds": 4,
+        "status": 200
+      }
+    ],
+    "averageMilliseconds": {
+      "MISS": 145,
+      "HIT": 3
+    }
+  },
+  "api": {
+    "recordedAt": "2026-12-08T08:43:42.897Z",
+    "checks": 60,
+    "results": [
+      {
+        "name": "Customer login",
+        "status": 200,
+        "ms": 591.8,
+        "cache": null
+      },
+      {
+        "name": "Agent login",
+        "status": 200,
+        "ms": 555.09,
+        "cache": null
+      },
+      {
+        "name": "Registration ignores role",
+        "status": 201,
+        "ms": 570.47,
+        "cache": null
+      },
+      {
+        "name": "Duplicate email",
+        "status": 409,
+        "ms": 557.71,
+        "cache": null
+      },
+      {
+        "name": "Other owner login",
+        "status": 200,
+        "ms": 468.75,
+        "cache": null
+      },
+      {
+        "name": "Invalid credentials",
+        "status": 401,
+        "ms": 497.03,
+        "cache": null
+      },
+      {
+        "name": "Missing JWT",
+        "status": 401,
+        "ms": 3,
+        "cache": null
+      },
+      {
+        "name": "Invalid JWT",
+        "status": 401,
+        "ms": 3.13,
+        "cache": null
+      },
+      {
+        "name": "Expired JWT",
+        "status": 401,
+        "ms": 3.84,
+        "cache": null
+      },
+      {
+        "name": "List hubs",
+        "status": 200,
+        "ms": 158.04,
+        "cache": "MISS"
+      },
+      {
+        "name": "Hub role guard",
+        "status": 403,
+        "ms": 5.33,
+        "cache": null
+      },
+      {
+        "name": "Agent cannot book",
+        "status": 403,
+        "ms": 4.19,
+        "cache": null
+      },
+      {
+        "name": "Cache toggle 1",
+        "status": 200,
+        "ms": 144.74,
+        "cache": null
+      },
+      {
+        "name": "Cache MISS 1",
+        "status": 200,
+        "ms": 190.93,
+        "cache": "MISS"
+      },
+      {
+        "name": "Cache HIT 1",
+        "status": 200,
+        "ms": 2.48,
+        "cache": "HIT"
+      },
+      {
+        "name": "Cache toggle 2",
+        "status": 200,
+        "ms": 108.41,
+        "cache": null
+      },
+      {
+        "name": "Cache MISS 2",
+        "status": 200,
+        "ms": 135.24,
+        "cache": "MISS"
+      },
+      {
+        "name": "Cache HIT 2",
+        "status": 200,
+        "ms": 3.11,
+        "cache": "HIT"
+      },
+      {
+        "name": "Cache toggle 3",
+        "status": 200,
+        "ms": 160.77,
+        "cache": null
+      },
+      {
+        "name": "Cache MISS 3",
+        "status": 200,
+        "ms": 245.19,
+        "cache": "MISS"
+      },
+      {
+        "name": "Cache HIT 3",
+        "status": 200,
+        "ms": 4.06,
+        "cache": "HIT"
+      },
+      {
+        "name": "Restore closed hub",
+        "status": 200,
+        "ms": 190.94,
+        "cache": null
+      },
+      {
+        "name": "Book express parcel",
+        "status": 201,
+        "ms": 1245.41,
+        "cache": null
+      },
+      {
+        "name": "Invalid weight 0",
+        "status": 400,
+        "ms": 2.56,
+        "cache": null
+      },
+      {
+        "name": "Invalid weight 31",
+        "status": 400,
+        "ms": 2.2,
+        "cache": null
+      },
+      {
+        "name": "Invalid weight 2",
+        "status": 400,
+        "ms": 2.38,
+        "cache": null
+      },
+      {
+        "name": "Invalid weight null",
+        "status": 400,
+        "ms": 2.09,
+        "cache": null
+      },
+      {
+        "name": "Closed hub",
+        "status": 400,
+        "ms": 97.8,
+        "cache": null
+      },
+      {
+        "name": "Nonexistent hub",
+        "status": 400,
+        "ms": 110.06,
+        "cache": null
+      },
+      {
+        "name": "Owner protection",
+        "status": 403,
+        "ms": 80.19,
+        "cache": null
+      },
+      {
+        "name": "Cancel booked",
+        "status": 200,
+        "ms": 217.39,
+        "cache": null
+      },
+      {
+        "name": "Cancel twice",
+        "status": 400,
+        "ms": 214.62,
+        "cache": null
+      },
+      {
+        "name": "Cancelled cannot advance",
+        "status": 400,
+        "ms": 101.82,
+        "cache": null
+      },
+      {
+        "name": "Demo booked",
+        "status": 201,
+        "ms": 393.13,
+        "cache": null
+      },
+      {
+        "name": "No skipped status",
+        "status": 400,
+        "ms": 157.48,
+        "cache": null
+      },
+      {
+        "name": "Status role guard",
+        "status": 403,
+        "ms": 2.52,
+        "cache": null
+      },
+      {
+        "name": "No backward status",
+        "status": 400,
+        "ms": 261.42,
+        "cache": null
+      },
+      {
+        "name": "Demo in-transit",
+        "status": 201,
+        "ms": 518.29,
+        "cache": null
+      },
+      {
+        "name": "No skipped status",
+        "status": 400,
+        "ms": 189.73,
+        "cache": null
+      },
+      {
+        "name": "Status role guard",
+        "status": 403,
+        "ms": 2.43,
+        "cache": null
+      },
+      {
+        "name": "Advance to in-transit",
+        "status": 200,
+        "ms": 255.18,
+        "cache": null
+      },
+      {
+        "name": "No backward status",
+        "status": 400,
+        "ms": 146.72,
+        "cache": null
+      },
+      {
+        "name": "Demo out-for-delivery",
+        "status": 201,
+        "ms": 483.65,
+        "cache": null
+      },
+      {
+        "name": "No skipped status",
+        "status": 400,
+        "ms": 200.72,
+        "cache": null
+      },
+      {
+        "name": "Status role guard",
+        "status": 403,
+        "ms": 4.42,
+        "cache": null
+      },
+      {
+        "name": "Advance to in-transit",
+        "status": 200,
+        "ms": 395.89,
+        "cache": null
+      },
+      {
+        "name": "Advance to out-for-delivery",
+        "status": 200,
+        "ms": 310.83,
+        "cache": null
+      },
+      {
+        "name": "No backward status",
+        "status": 400,
+        "ms": 295.93,
+        "cache": null
+      },
+      {
+        "name": "Demo delivered",
+        "status": 201,
+        "ms": 597.46,
+        "cache": null
+      },
+      {
+        "name": "No skipped status",
+        "status": 400,
+        "ms": 184.38,
+        "cache": null
+      },
+      {
+        "name": "Status role guard",
+        "status": 403,
+        "ms": 2.39,
+        "cache": null
+      },
+      {
+        "name": "Advance to in-transit",
+        "status": 200,
+        "ms": 455.25,
+        "cache": null
+      },
+      {
+        "name": "Advance to out-for-delivery",
+        "status": 200,
+        "ms": 649.8,
+        "cache": null
+      },
+      {
+        "name": "Advance to delivered",
+        "status": 200,
+        "ms": 577.56,
+        "cache": null
+      },
+      {
+        "name": "No backward status",
+        "status": 400,
+        "ms": 341.52,
+        "cache": null
+      },
+      {
+        "name": "Concurrent update setup",
+        "status": 201,
+        "ms": 738.54,
+        "cache": null
+      },
+      {
+        "name": "Atomic concurrent status update",
+        "statuses": [
+          200,
+          400
+        ]
+      },
+      {
+        "name": "My parcels",
+        "status": 200,
+        "ms": 580.35,
+        "cache": null
+      },
+      {
+        "name": "Malformed ID",
+        "status": 400,
+        "ms": 5.05,
+        "cache": null
+      },
+      {
+        "name": "Missing parcel",
+        "status": 404,
+        "ms": 219.01,
+        "cache": null
+      }
+    ]
+  },
+  "database": {
+    "verifiedAt": "2026-12-08T08:44:26.291Z",
+    "database": "swiftparcel",
+    "collections": [
+      "Customer",
+      "Hub",
+      "Parcel"
+    ],
+    "indexes": [
+      {
+        "v": 2,
+        "key": {
+          "_id": 1
+        },
+        "name": "_id_"
+      },
+      {
+        "v": 2,
+        "key": {
+          "trackingId": 1
+        },
+        "name": "trackingId_1",
+        "unique": true
+      },
+      {
+        "v": 2,
+        "key": {
+          "customerId": 1,
+          "createdAt": -1
+        },
+        "name": "customerId_1_createdAt_-1"
+      }
+    ],
+    "seedBefore": {
+      "customers": 5,
+      "hubs": 3
+    },
+    "seedAfter": {
+      "customers": 5,
+      "hubs": 3
+    },
+    "statuses": [
+      {
+        "_id": "booked",
+        "count": 2
+      },
+      {
+        "_id": "cancelled",
+        "count": 3
+      },
+      {
+        "_id": "delivered",
+        "count": 2
+      },
+      {
+        "_id": "in-transit",
+        "count": 5
+      },
+      {
+        "_id": "out-for-delivery",
+        "count": 2
+      }
+    ],
+    "hubs": [
+      {
+        "_id": "6b17c170c53e9678b08fb929",
+        "city": "Ahmedabad",
+        "name": "Ahmedabad Central",
+        "isOperational": true,
+        "pincode": "380001"
+      },
+      {
+        "_id": "6b17c170c53e9678b08fb92a",
+        "city": "Anand",
+        "name": "Anand Station Hub",
+        "isOperational": true,
+        "pincode": "388001"
+      },
+      {
+        "_id": "6b17c170c53e9678b08fb92b",
+        "city": "Vadodara",
+        "name": "Vadodara Alkapuri",
+        "isOperational": false,
+        "pincode": "390007"
+      }
+    ],
+    "demoAccounts": [
+      {
+        "_id": "6b17c167703d879087f3f51b",
+        "email": "agent@swiftparcel.test",
+        "role": "agent"
+      },
+      {
+        "_id": "6b17c166703d879087f3f51a",
+        "email": "customer@swiftparcel.test",
+        "role": "customer"
+      }
+    ]
+  },
+  "notification": {
+    "trackingId": "SP1796719358505174914",
+    "verifiedOrder": [
+      "[NOTIFY] start 2026-12-08T08:42:38.665Z SP1796719358505174914",
+      "[POST] [/api/v1/parcels] [201] [571.31 ms]",
+      "[NOTIFY] done 2026-12-08T08:42:40.684Z SP1796719358505174914 SMS simulation to customer@swiftparcel.test: parcel for Surat"
+    ]
+  },
+  "graphicalEvidence": "Not captured: desktop Postman was not targetable; browser extension became unavailable before Atlas data screenshot capture."
+}

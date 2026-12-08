@@ -1,55 +1,100 @@
-# SwiftParcel frontend
+# SwiftParcel Courier Booking & Tracking System
 
-React + Vite + JavaScript implementation of ITUE301 Set A Tasks 1 and 2.
+ITUE301 Advanced Web Development Frameworks - Set A
+Roll number: 24CE057 | Batch: C1
 
-## Run
+React/Vite frontend and Express/Mongoose backend with JWT authentication, parcel booking and tracking, role checks, hub caching and asynchronous notifications.
+
+## Setup
+
+Install Node.js 22.12+ and npm. Use MongoDB locally or a MongoDB Atlas database.
+For Atlas, create a database user and allow your machine's IP in Network Access, then put the connection URI (including `/swiftparcel`) in `backend/.env`.
+For local MongoDB, start MongoDB on port 27017; the example URI uses the `swiftparcel` database.
+
+In a terminal at the repository root:
 
 ```powershell
-cd Y:\AWDF\frontend
-npm install
+cd backend
+npm ci
+Copy-Item .env.example .env
+# Edit .env: set MONGO_URI, JWT_SECRET and PORT.
+# Generate a random JWT_SECRET with:
+node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"
+npm run seed
+npm start
+```
+
+`npm start` runs `node server.js`. The seed creates three hubs (one non-operational), a customer and an agent directly in MongoDB. Generated demo login credentials are stored privately in `backend/.local/demo-credentials.json`. Registration always creates a customer. Do not commit `.env` or `.local`.
+
+In a second terminal at the repository root:
+
+```powershell
+cd frontend
+npm ci
 Copy-Item .env.example .env
 npm run dev
 ```
 
-Development: http://localhost:5173. The dev server is currently running.
+Open http://localhost:5173. The example frontend configuration uses `http://localhost:5000/api/v1`. For a production build, run `npm run build`; run `npm run preview` to serve it on port 4173.
 
-`.env` must contain `VITE_API_URL=http://localhost:5000/api/v1`. Restart Vite after changing it.
+## Features and endpoints
 
-```powershell
-npm run build
-npm run preview
-```
+Frontend routes: `/` (login/register), `/book` and `/my-parcels` (authenticated), `/agent` (agent-only lazy-loaded panel). Parcel cards include status badges, express tags and booked-only cancellation. Booking computes a live estimate; the backend independently computes the authoritative charge.
 
-Production preview: http://localhost:4173. Backend CORS must allow both ports; this was coordinated with the backend chat.
+| Method | Endpoint | Access |
+| --- | --- | --- |
+| POST | /api/v1/auth/register | Public |
+| POST | /api/v1/auth/login | Public |
+| GET | /api/v1/hubs | Public |
+| PATCH | /api/v1/hubs/:id | Agent |
+| POST | /api/v1/parcels | Customer |
+| GET | /api/v1/parcels/my | Customer |
+| PATCH | /api/v1/parcels/:id/cancel | Owner |
+| PATCH | /api/v1/parcels/:id/status | Agent |
 
-## Actual bundle comparison
+## Richardson Maturity Model
 
-| Build | Main JavaScript (bytes) | Main gzip (bytes) | AgentPanel chunk (bytes) |
+Level 2: the API uses resource URLs, HTTP methods and meaningful HTTP status codes.
+It does not provide hypermedia controls, so it does not reach Level 3.
+
+## Task 2: measured bundle sizes
+
+Measured from the current frontend source on 8 December 2026 using `node scripts/measure-bundles.mjs` from `frontend/`.
+
+| Build | Main JS bytes | Main gzip bytes | AgentPanel bytes |
 | --- | ---: | ---: | ---: |
-| Before lazy loading | 279,610 | 88,646 | Included in main |
-| After lazy loading | 280,279 | 89,051 | 694 |
+| Before lazy loading | 280194 | 88715 | Included in main |
+| After lazy loading | 280863 | 89118 | 694 |
 
-Measured on 8 December 2026 using identical source except static versus lazy AgentPanel import. Units are bytes, not rounded kB. Repeat with `node scripts/measure-bundles.mjs`. This script restores the lazy source and leaves a lazy production build. Logs and JSON are in `evidence/`.
+The AgentPanel is emitted as a separate chunk. The main bundle grows by 669 bytes because lazy-loading support outweighs this small placeholder; no main-bundle reduction is claimed. Raw measurements and build logs are in `frontend/evidence/`. The existing build screenshot is historical and has different chunk hashes. `network-setup.png` shows Slow 3G configuration only; it does not prove an authenticated AgentPanel download.
 
-The main bundle increases by 669 bytes: lazy-import/preload support costs more than this small placeholder panel saves. The separate AgentPanel chunk is 694 bytes (376 gzip bytes). No speed improvement is claimed.
+## Task 5: hub cache measurements
 
-## Current integration blocker
+Recorded by the existing Postman collection using Newman 6.2.3 (Postman's command-line runner) on 8 December 2026; these are recorded evidence, not a new run during repository preparation.
 
-MongoDB setup was deferred in the backend chat. The real API at port 5000 is offline. Live authenticated flows and authenticated network evidence therefore remain pending. No mock API or hardcoded parcel dataset is used.
-
-See [FRONTEND_REPORT.md](FRONTEND_REPORT.md) for architecture, verified checks, limitations, and viva notes.
-
-## Consolidated motion layer (8 December 2026)
-
-All keyframes and animation/transition declarations now live in `src/styles/animations.css`, imported once by main.jsx. Remove that import to remove the motion layer. No dependencies were added. JSX additions are presentation-only: indexed grid wrappers, status marker/badge key, keyed derived estimate, and spinners using existing loading flags.
-
-| Motion build | Main JS (decimal kB) | Bytes |
+| Sample | MISS ms | HIT ms |
 | --- | ---: | ---: |
-| Before | 280.444 | 280444 |
-| After | 280.863 | 280863 |
+| 1 | 135 | 3 |
+| 2 | 141 | 2 |
+| 3 | 159 | 4 |
+| Average | 145 | 3 |
 
-Separate lazy chunk: `AgentPanel-DJ-XMZXq.js` (694 bytes). Build succeeded. All application state/handlers/effects/API/auth/routing were compared against the pre-change source and remain unchanged. Browser verified login, pause/play, and 360px layout without horizontal overflow. Authenticated card and booking motion is implemented but live end-to-end checks still require the backend.
+Cache hits averaged 142 ms less than misses in these samples because they avoided a MongoDB query. The cache TTL is 60 seconds; agent hub updates invalidate it. See `backend/evidence/verification.json` for the sanitized recorded results (60 API checks; 34 Postman requests and 76 assertions) and `backend/evidence/notification.txt` for the POST response preceding notification completion.
 
-Only transform and opacity animate. Badge updates fade opacity instead of transitioning background-color (to respect the strict GPU-only requirement). CSS ripple originates at the button centre. Stagger delay is capped after eight cards and card wrappers use content-visibility. Background mesh and truck are disabled on touch/small screens. All non-essential motion is gated by prefers-reduced-motion: no-preference. Existing pause control also pauses global decorative motion on the login page.
+## Scaling across three instances
 
-Complete changed source: [motion-full-code.md](evidence/motion-full-code.md). Historical lazy-import comparison above describes the earlier build, not the motion update.
+Each process has an independent node-cache, so invalidation on one instance leaves stale data on the others.
+Replace it with shared Redis and coordinated invalidation.
+An in-process EventEmitter does not distribute work across instances and pending notifications are lost on restart.
+Use a durable message queue with retryable, idempotent workers, keeping API instances stateless behind the load balancer.
+
+## Verification
+
+Run `npm test` in `backend/` for the 12 database-independent tests (all passed during repository preparation). The current frontend production build and static/lazy comparison also passed.
+After configuring MongoDB and seeding, run `npm run test:api` with the API running and `npm run test:db` for database verification. These integration checks create test data; use a development database.
+Import `backend/postman/SwiftParcel.postman_collection.json` and its environment into Postman; populate credentials locally. Never publish exported tokens or private environments.
+
+## Remaining exam submission evidence
+
+The required `24CE057_SetA_Report.pdf` is not present yet. Complete it with actual screenshots of populated My Parcels and filter, Postman booking 201 and a 400/409 response, current build output and authenticated AgentPanel download under Slow 3G, Postman X-Cache MISS/HIT headers, notification logs, and a saved Parcel in MongoDB Compass/Atlas.
+Submit the public repository URL and final commit SHA together with that PDF through the faculty form. Existing logs and measurements do not replace the required screenshots.

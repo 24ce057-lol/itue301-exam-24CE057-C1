@@ -1,0 +1,3 @@
+[NOTIFY] start 2026-12-08T08:42:38.665Z SP1796719358505174914
+[POST] [/api/v1/parcels] [201] [571.31 ms]
+[NOTIFY] done 2026-12-08T08:42:40.684Z SP1796719358505174914 SMS simulation to customer@swiftparcel.test: parcel for Surat

@@ -1,0 +1,1237 @@
+{
+  "info": {
+    "name": "SwiftParcel — all eight endpoints and validation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Start MongoDB, seed and start the backend. Import the environment and fill local credentials. Run sequentially. Run cache folder only after login and hub discovery. No real measurements are bundled."
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.info.requestName.startsWith('01 ')) { pm.environment.set('registrationEmail', 'postman-' + Date.now() + '@example.test'); pm.environment.set('registrationPassword', pm.variables.replaceIn('{{$guid}}')); }"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Register customer (client role ignored)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Customer\",\n  \"email\": \"{{registrationEmail}}\",\n  \"password\": \"{{registrationPassword}}\",\n  \"role\": \"agent\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));",
+              "pm.test('Customer role enforced', () => pm.expect(pm.response.json().customer.role).to.eql('customer'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Duplicate email",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Customer\",\n  \"email\": \"{{registrationEmail}}\",\n  \"password\": \"{{registrationPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Login customer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));",
+              "pm.environment.set('customerToken', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Login agent",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{agentEmail}}\",\n  \"password\": \"{{agentPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));",
+              "pm.environment.set('agentToken', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Invalid credentials",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"incorrect\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 List hubs and select demo IDs",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/hubs"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));",
+              "const hubs = pm.response.json().hubs;",
+              "pm.environment.set('hubId', hubs.find(h => h.isOperational)._id);",
+              "pm.environment.set('closedHubId', hubs.find(h => !h.isOperational)._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Toggle hub (agent only)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{agentToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/hubs/{{closedHubId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Restore closed hub",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{agentToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/hubs/{{closedHubId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Book 2 kg express parcel",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/parcels",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"originHubId\": \"{{hubId}}\",\n  \"destinationCity\": \"Surat\",\n  \"weightKg\": 2,\n  \"serviceType\": \"express\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));",
+              "pm.environment.set('parcelId', pm.response.json().parcel._id);",
+              "pm.test('Charge is 135', () => pm.expect(pm.response.json().parcel.charge).to.eql(135));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 My parcels",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/parcels/my"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Invalid weight",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/parcels",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"originHubId\": \"{{hubId}}\",\n  \"destinationCity\": \"Surat\",\n  \"weightKg\": 31,\n  \"serviceType\": \"express\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Non-operational hub",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/parcels",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"originHubId\": \"{{closedHubId}}\",\n  \"destinationCity\": \"Surat\",\n  \"weightKg\": 2,\n  \"serviceType\": \"express\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Missing token",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/parcels/my"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Customer cannot toggle hub",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/hubs/{{closedHubId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Agent cannot book",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{agentToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/parcels",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"originHubId\": \"{{hubId}}\",\n  \"destinationCity\": \"Surat\",\n  \"weightKg\": 2,\n  \"serviceType\": \"express\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Login different owner",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{registrationEmail}}\",\n  \"password\": \"{{registrationPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));",
+              "pm.environment.set('otherToken', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Wrong owner cannot cancel",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{otherToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/parcels/{{parcelId}}/cancel",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Skip status rejected",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{agentToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/parcels/{{parcelId}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"delivered\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 Next status accepted",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{agentToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/parcels/{{parcelId}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"in-transit\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Backward status rejected",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{agentToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/parcels/{{parcelId}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"booked\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 In-transit cannot cancel",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/parcels/{{parcelId}}/cancel",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Book parcel for cancellation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/parcels",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"originHubId\": \"{{hubId}}\",\n  \"destinationCity\": \"Surat\",\n  \"weightKg\": 2,\n  \"serviceType\": \"express\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));",
+              "pm.environment.set('cancelParcelId', pm.response.json().parcel._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Owner cancels booked parcel",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/parcels/{{cancelParcelId}}/cancel",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 Cancellation cannot repeat",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/parcels/{{cancelParcelId}}/cancel",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 Cache measurements (run whole folder)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.info.requestName === 'Invalidate cache 1') pm.environment.set('cacheMeasurements', '[]');"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "Invalidate cache 1",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{agentToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/hubs/{{closedHubId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MISS measurement 1",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/hubs"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));",
+                  "pm.test('X-Cache MISS', () => pm.expect(pm.response.headers.get('X-Cache')).to.eql('MISS'));",
+                  "if (pm.response.code === 200 && pm.response.headers.get('X-Cache') === 'MISS') {",
+                  "const rows = JSON.parse(pm.environment.get('cacheMeasurements') || '[]'); rows.push({run:1,kind:'MISS',ms:pm.response.responseTime});",
+                  "pm.environment.set('cacheMeasurements', JSON.stringify(rows)); console.log('CACHE_MEASUREMENT', rows[rows.length-1]);",
+                  "for (const kind of ['MISS', 'HIT']) { const group = rows.filter(r => r.kind === kind); if (group.length) console.log('AVERAGE', kind, group.reduce((sum,r) => sum+r.ms,0)/group.length); }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "HIT measurement 1",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/hubs"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));",
+                  "pm.test('X-Cache HIT', () => pm.expect(pm.response.headers.get('X-Cache')).to.eql('HIT'));",
+                  "if (pm.response.code === 200 && pm.response.headers.get('X-Cache') === 'HIT') {",
+                  "const rows = JSON.parse(pm.environment.get('cacheMeasurements') || '[]'); rows.push({run:1,kind:'HIT',ms:pm.response.responseTime});",
+                  "pm.environment.set('cacheMeasurements', JSON.stringify(rows)); console.log('CACHE_MEASUREMENT', rows[rows.length-1]);",
+                  "for (const kind of ['MISS', 'HIT']) { const group = rows.filter(r => r.kind === kind); if (group.length) console.log('AVERAGE', kind, group.reduce((sum,r) => sum+r.ms,0)/group.length); }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalidate cache 2",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{agentToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/hubs/{{closedHubId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MISS measurement 2",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/hubs"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));",
+                  "pm.test('X-Cache MISS', () => pm.expect(pm.response.headers.get('X-Cache')).to.eql('MISS'));",
+                  "if (pm.response.code === 200 && pm.response.headers.get('X-Cache') === 'MISS') {",
+                  "const rows = JSON.parse(pm.environment.get('cacheMeasurements') || '[]'); rows.push({run:2,kind:'MISS',ms:pm.response.responseTime});",
+                  "pm.environment.set('cacheMeasurements', JSON.stringify(rows)); console.log('CACHE_MEASUREMENT', rows[rows.length-1]);",
+                  "for (const kind of ['MISS', 'HIT']) { const group = rows.filter(r => r.kind === kind); if (group.length) console.log('AVERAGE', kind, group.reduce((sum,r) => sum+r.ms,0)/group.length); }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "HIT measurement 2",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/hubs"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));",
+                  "pm.test('X-Cache HIT', () => pm.expect(pm.response.headers.get('X-Cache')).to.eql('HIT'));",
+                  "if (pm.response.code === 200 && pm.response.headers.get('X-Cache') === 'HIT') {",
+                  "const rows = JSON.parse(pm.environment.get('cacheMeasurements') || '[]'); rows.push({run:2,kind:'HIT',ms:pm.response.responseTime});",
+                  "pm.environment.set('cacheMeasurements', JSON.stringify(rows)); console.log('CACHE_MEASUREMENT', rows[rows.length-1]);",
+                  "for (const kind of ['MISS', 'HIT']) { const group = rows.filter(r => r.kind === kind); if (group.length) console.log('AVERAGE', kind, group.reduce((sum,r) => sum+r.ms,0)/group.length); }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalidate cache 3",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{agentToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/hubs/{{closedHubId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MISS measurement 3",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/hubs"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));",
+                  "pm.test('X-Cache MISS', () => pm.expect(pm.response.headers.get('X-Cache')).to.eql('MISS'));",
+                  "if (pm.response.code === 200 && pm.response.headers.get('X-Cache') === 'MISS') {",
+                  "const rows = JSON.parse(pm.environment.get('cacheMeasurements') || '[]'); rows.push({run:3,kind:'MISS',ms:pm.response.responseTime});",
+                  "pm.environment.set('cacheMeasurements', JSON.stringify(rows)); console.log('CACHE_MEASUREMENT', rows[rows.length-1]);",
+                  "for (const kind of ['MISS', 'HIT']) { const group = rows.filter(r => r.kind === kind); if (group.length) console.log('AVERAGE', kind, group.reduce((sum,r) => sum+r.ms,0)/group.length); }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "HIT measurement 3",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/hubs"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));",
+                  "pm.test('X-Cache HIT', () => pm.expect(pm.response.headers.get('X-Cache')).to.eql('HIT'));",
+                  "if (pm.response.code === 200 && pm.response.headers.get('X-Cache') === 'HIT') {",
+                  "const rows = JSON.parse(pm.environment.get('cacheMeasurements') || '[]'); rows.push({run:3,kind:'HIT',ms:pm.response.responseTime});",
+                  "pm.environment.set('cacheMeasurements', JSON.stringify(rows)); console.log('CACHE_MEASUREMENT', rows[rows.length-1]);",
+                  "for (const kind of ['MISS', 'HIT']) { const group = rows.filter(r => r.kind === kind); if (group.length) console.log('AVERAGE', kind, group.reduce((sum,r) => sum+r.ms,0)/group.length); }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restore closed hub after measurements",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{agentToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/hubs/{{closedHubId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('No password exposed', () => pm.expect(pm.response.text()).not.to.include('\"password\"'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

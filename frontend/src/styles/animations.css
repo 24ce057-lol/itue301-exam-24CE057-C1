@@ -1,0 +1,201 @@
+/* Remove this single stylesheet import to remove the motion layer.
+   Colour and shadow values come from the existing theme tokens. */
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --dur-fast: 150ms;
+  --dur: 300ms;
+  --dur-slow: 600ms;
+}
+.parcel-motion { min-width: 0; }
+.parcel-motion > .parcel-card { height: 100%; }
+.estimate-value { display: inline-block; font-weight: inherit; }
+.button-arrow { display: inline-block; margin-left: var(--space-2); }
+.primary .spinner { border-color: var(--shine); border-top-color: var(--on-primary); }
+.primary:disabled { opacity: .7; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* One composited layer containing three soft radial blobs; no blur animation. */
+  body { isolation: isolate; }
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(ellipse at 15% 20%, var(--primary), var(--clear) 38%),
+      radial-gradient(ellipse at 85% 45%, var(--delivery-text), var(--clear) 40%),
+      radial-gradient(ellipse at 40% 90%, var(--accent), var(--clear) 35%);
+    opacity: .045; will-change: transform;
+    animation: mesh-drift 24s ease-in-out infinite alternate;
+  }
+  /* Faint CSS truck silhouette and a dotted delivery route. */
+  body::after {
+    content: ''; position: fixed; bottom: 22px; left: 0; z-index: -1;
+    width: 70px; height: 32px; pointer-events: none; opacity: .06;
+    background: var(--primary);
+    clip-path: polygon(0 0, 62% 0, 62% 24%, 82% 24%, 100% 60%, 100% 84%, 90% 84%, 86% 100%, 73% 100%, 68% 84%, 30% 84%, 25% 100%, 12% 100%, 7% 84%, 0 84%);
+    animation: delivery-drive 38s linear infinite;
+  }
+  #root::after {
+    content: ''; position: fixed; bottom: 20px; left: 0; right: 0;
+    z-index: -1; pointer-events: none; border-top: 2px dotted var(--primary); opacity: .06;
+  }
+  .container, .login-layout { animation: page-enter var(--dur-slow) var(--ease-out) backwards; }
+  .auth-card { animation: page-enter var(--dur-slow) var(--ease-out) 100ms backwards; }
+  .parcel-motion {
+    --i: 0;
+    animation: page-enter var(--dur-slow) var(--ease-out) backwards;
+    animation-delay: calc(min(var(--i), 8) * 60ms);
+    content-visibility: auto; contain-intrinsic-size: auto 340px;
+  }
+  .parcel-card { transition: transform var(--dur) var(--ease-out); }
+  .status { animation: badge-enter var(--dur) var(--ease-out); }
+  /* Remounting only the decorative badge fades in its new mapped colour. */
+  .parcel-card[data-status="cancelled"] .status { animation-duration: var(--dur-slow); }
+  .parcel-card:is([data-status="in-transit"], [data-status="out-for-delivery"]) .status {
+    animation: status-breathe 2.8s ease-in-out infinite;
+  }
+  .express { position: relative; overflow: hidden; display: inline-block; }
+  .express::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(110deg, var(--clear), var(--shine), var(--clear));
+    transform: translateX(-130%); animation: express-shine 5s ease-in-out infinite;
+  }
+  .primary, .cancel-button { position: relative; isolation: isolate; overflow: hidden; transition: transform var(--dur-fast) var(--ease-out); }
+  .primary::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(110deg, var(--clear) 25%, var(--shine) 50%, var(--clear) 75%);
+    transform: translateX(-130%); transition: transform var(--dur-slow) var(--ease-out);
+  }
+  /* A centre-origin CSS ripple; no listeners or button-prop changes. */
+  .primary::before {
+    content: ''; position: absolute; inset: -30%; border-radius: 50%; pointer-events: none;
+    background: var(--shine); opacity: 0; transform: scale(.1);
+    transition: transform var(--dur-slow) var(--ease-out), opacity var(--dur-slow);
+  }
+  .primary:not(:disabled):active { transform: scale(.97); }
+  .primary:not(:disabled):active::before { transform: scale(1); opacity: 1; transition-duration: var(--dur-fast); }
+  .primary:disabled::before, .primary:disabled::after { display: none; }
+  .primary:disabled { transform: none; animation: none; box-shadow: none; }
+  .button-arrow, .brand-icon { transition: transform var(--dur) var(--ease-out); }
+  .cancel-button::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: var(--error-bg); transform: scaleX(0); transform-origin: left;
+    transition: transform var(--dur) var(--ease-out);
+  }
+  .cancel-button:not(:disabled):active { animation: small-shake var(--dur); }
+  .cancel-button:disabled::before { display: none; }
+  nav a { position: relative; border-bottom-color: var(--clear); }
+  nav a::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+    background: var(--accent); transform: scaleX(0); transform-origin: center;
+    transition: transform var(--dur) var(--ease-out);
+  }
+  nav a[aria-current="page"] { border-bottom-color: var(--clear); }
+  nav a[aria-current="page"]::after { transform: scaleX(1); }
+  :is(button, a):focus-visible { animation: focus-settle var(--dur-fast) var(--ease-out); }
+  /* An opacity/transform focus-line overlay, not a layout-changing border. */
+  label:has(input) { position: relative; }
+  label:has(input)::after {
+    content: ''; position: absolute; left: 2px; right: 2px; top: 71px; height: 2px;
+    background: var(--primary); opacity: 0; transform: scaleX(.2);
+    transition: transform var(--dur) var(--ease-out), opacity var(--dur);
+    pointer-events: none;
+  }
+  label:has(input:focus)::after { opacity: 1; transform: scaleX(1); }
+  .spinner { animation: spin .8s linear infinite; }
+  .alert.error, .empty:has([role="alert"]) { animation: error-enter 450ms var(--ease-out); }
+  .alert.success { animation: page-enter var(--dur) var(--ease-out); }
+  .estimate-value { animation: estimate-pop var(--dur) var(--ease-out); }
+  .loading-parcels { position: relative; overflow: hidden; padding-bottom: 200px; }
+  .loading-parcels::before {
+    content: ''; position: absolute; inset: 100px var(--space-4) var(--space-4);
+    border-radius: var(--radius);
+    background:
+      repeating-linear-gradient(90deg, var(--clear) 0 30%, var(--surface) 30% 33.33%),
+      linear-gradient(var(--tint) 0 32%, var(--surface) 32% 42%, var(--bg) 42% 63%, var(--surface) 63% 72%, var(--tint) 72%);
+  }
+  .loading-parcels::after {
+    content: ''; position: absolute; inset: 100px 0 var(--space-4); pointer-events: none;
+    background: linear-gradient(100deg, var(--clear) 25%, var(--shine) 50%, var(--clear) 75%);
+    animation: skeleton-sweep 1.6s ease-in-out infinite;
+  }
+  .box-art { animation: parcel-float 4s ease-in-out infinite; }
+  .route-line::after { animation: route-travel 2.8s ease-in-out infinite; }
+  .box-art + .route-line::after { animation-delay: 1.4s; }
+  .route-point::before { animation: hub-pulse 2.8s ease-out infinite; }
+  .route-point:last-child::before { animation-delay: 1.4s; }
+  .orbital-ring { animation: orbit 14s linear infinite; }
+  .orbit-two { animation-duration: 24s; animation-direction: reverse; }
+  .motion-paused :is(.box-art, .orbital-ring),
+  .motion-paused .route-line::after, .motion-paused .route-point::before { animation-play-state: paused; }
+  body:has(.motion-paused)::before, body:has(.motion-paused)::after { animation-play-state: paused; }
+
+  @media (hover: hover) and (min-width: 601px) {
+    .primary:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 6px 20px var(--focus-glow); }
+    .primary:not(:disabled):hover::after { transform: translateX(130%); }
+    .primary:not(:disabled):hover .button-arrow { transform: translateX(4px); }
+    .primary:not(:disabled):active { transform: scale(.97); }
+    .cancel-button:not(:disabled):hover { background: var(--surface); }
+    .cancel-button:not(:disabled):hover::before { transform: scaleX(1); }
+    nav a:hover::after { transform: scaleX(1); }
+    .brand:hover .brand-icon { animation: logo-wiggle 450ms var(--ease-out); }
+    .parcel-card:hover { transform: perspective(1000px) translateY(-5px) rotateX(2deg) rotateY(-2deg); border-color: var(--primary); box-shadow: var(--shadow), 0 0 0 1px var(--focus-glow); }
+  }
+  @media (hover: none), (max-width: 600px) {
+    body::before, body::after, #root::after { display: none; }
+    .parcel-card:hover { transform: none; }
+    .loading-parcels::before { background: linear-gradient(var(--tint) 0 32%, var(--surface) 32% 42%, var(--bg) 42% 63%, var(--surface) 63% 72%, var(--tint) 72%); }
+  }
+  @keyframes mesh-drift { from { transform: translate(-2%, -2%) scale(1.04); } to { transform: translate(2%, 2%) scale(1.1); } }
+  @keyframes delivery-drive { from { transform: translateX(-80px); } to { transform: translateX(100vw); } }
+  @keyframes page-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes badge-enter { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes status-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+  @keyframes express-shine { 0%, 65% { transform: translateX(-130%); } 90%, 100% { transform: translateX(130%); } }
+  @keyframes small-shake { 0%, 100% { transform: translateX(0); } 25%, 75% { transform: translateX(-2px); } 50% { transform: translateX(2px); } }
+  @keyframes logo-wiggle { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-12deg); } 65% { transform: rotate(7deg); } }
+  @keyframes focus-settle { from { transform: scale(.99); } to { transform: scale(1); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes error-enter { 0% { opacity: 0; transform: translateY(-8px); } 50% { opacity: 1; transform: translateX(-3px); } 75% { transform: translateX(3px); } 100% { transform: translate(0); } }
+  @keyframes estimate-pop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  @keyframes skeleton-sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  @keyframes parcel-float { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-12px) rotate(4deg); } }
+  @keyframes route-travel { 0% { transform: translateX(-12px); opacity: 0; } 15%, 80% { opacity: 1; } 100% { transform: translateX(130px); opacity: 0; } }
+  @keyframes hub-pulse { from { transform: scale(.65); opacity: .6; } to { transform: scale(1.8); opacity: 0; } }
+  @keyframes orbit { to { transform: rotate(360deg); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Hyperlane's stronger visual motion remains removable with this import. */
+@media (prefers-reduced-motion: no-preference) {
+  body::before { opacity: .075; }
+  .dispatch-scene::before { animation: hyperlane-grid 8s linear infinite; }
+  .dispatch-scene::after { animation: landing-halo 4s ease-in-out infinite; }
+  .box-art { animation: hyperlane-hover 5s ease-in-out infinite; }
+  .orbit-one { animation-duration: 10s; }
+  .orbit-two { animation-duration: 18s; }
+  .scene-star { animation: star-glint 4s ease-in-out infinite; }
+  .star-two { animation-delay: 2s; }
+  .motion-paused .dispatch-scene::before,
+  .motion-paused .dispatch-scene::after,
+  .motion-paused .scene-star { animation-play-state: paused; }
+  @keyframes hyperlane-grid {
+    from { transform: rotateX(55deg) translateY(0); }
+    to { transform: rotateX(55deg) translateY(35px); }
+  }
+  @keyframes hyperlane-hover {
+    0%, 100% { transform: translateY(0) rotate(-7deg) scale(1); }
+    50% { transform: translateY(-18px) rotate(7deg) scale(1.06); }
+  }
+  @keyframes landing-halo {
+    0%, 100% { transform: scale(1); opacity: .45; }
+    50% { transform: scale(.8); opacity: .2; }
+  }
+  @keyframes star-glint {
+    0%, 100% { opacity: .35; transform: rotate(0) scale(.85); }
+    50% { opacity: 1; transform: rotate(90deg) scale(1.1); }
+  }
+  @media (max-width: 600px), (hover: none) {
+    .dispatch-scene::before { animation: none; }
+  }
+}
