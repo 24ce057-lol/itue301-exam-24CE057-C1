@@ -41,6 +41,8 @@ export default function BookParcelPage() {
     Number.isFinite(weight) &&
     weight >= 0.1 &&
     weight <= 30;
+  // Derived data: changing any form input recalculates this without extra state.
+  // This is only an estimate; the API calculates the saved charge independently.
   const estimate = validWeight
     ? Math.round(
         (50 + 20 * weight) * (form.serviceType === "express" ? 1.5 : 1),
@@ -188,7 +190,16 @@ export default function BookParcelPage() {
             >
               {" "}
               {submitting && <span className="spinner" aria-hidden="true" />}
-              {submitting ? "Booking your parcel…" : <>Confirm booking <span className="button-arrow" aria-hidden="true">→</span></>}
+              {submitting ? (
+                "Booking your parcel…"
+              ) : (
+                <>
+                  Confirm booking{" "}
+                  <span className="button-arrow" aria-hidden="true">
+                    →
+                  </span>
+                </>
+              )}
             </button>
           </fieldset>
         </form>
@@ -197,7 +208,9 @@ export default function BookParcelPage() {
           <h2>Your delivery estimate</h2>
           <p className="estimate" aria-live="polite">
             <span>Estimated charge:</span>{" "}
-            <strong key={estimate} className="estimate-value">{estimate === null ? "—" : `₹${estimate}`}</strong>
+            <strong key={estimate} className="estimate-value">
+              {estimate === null ? "—" : `₹${estimate}`}
+            </strong>
           </p>
           <div className="estimate-row">
             <span>Base charge</span>

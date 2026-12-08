@@ -21,6 +21,7 @@ export default function MyParcelsPage() {
   const [actionMessage, setActionMessage] = useState("");
   const pending = useRef(new Set());
   useEffect(() => {
+    // Cancel an unfinished fetch when the page unmounts or authentication changes.
     const controller = new AbortController();
     setLoading(true);
     setError("");
@@ -54,6 +55,7 @@ export default function MyParcelsPage() {
         token,
         method: "PATCH",
       });
+      // Replace just the changed parcel. Do not re-fetch the entire list.
       setParcels((current) =>
         current.map((item) => (item._id === parcel._id ? data.parcel : item)),
       );
@@ -67,6 +69,7 @@ export default function MyParcelsPage() {
       pending.current.delete(trackingId);
     }
   }
+  // Filtering is local: it does not trigger the effect or another API request.
   const filteredParcels = parcels.filter(
     (parcel) => filter === "all" || parcel.status === filter,
   );
@@ -157,16 +160,20 @@ export default function MyParcelsPage() {
       ) : filteredParcels.length ? (
         <div className="parcel-grid">
           {filteredParcels.map((parcel, index) => (
-            <div className="parcel-motion" key={parcel._id} style={{ "--i": index }}>
-            <ParcelCard
-              trackingId={parcel.trackingId}
-              destinationCity={parcel.destinationCity}
-              weightKg={parcel.weightKg}
-              serviceType={parcel.serviceType}
-              status={parcel.status}
-              charge={parcel.charge}
-              onCancel={cancelParcel}
-            />
+            <div
+              className="parcel-motion"
+              key={parcel._id}
+              style={{ "--i": index }}
+            >
+              <ParcelCard
+                trackingId={parcel.trackingId}
+                destinationCity={parcel.destinationCity}
+                weightKg={parcel.weightKg}
+                serviceType={parcel.serviceType}
+                status={parcel.status}
+                charge={parcel.charge}
+                onCancel={cancelParcel}
+              />
             </div>
           ))}
         </div>

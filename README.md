@@ -63,23 +63,23 @@ Measured from the current frontend source on 8 December 2026 using `node scripts
 
 | Build | Main JS bytes | Main gzip bytes | AgentPanel bytes |
 | --- | ---: | ---: | ---: |
-| Before lazy loading | 280194 | 88715 | Included in main |
-| After lazy loading | 280863 | 89118 | 694 |
+| Before lazy loading | 280197 | 88715 | Included in main |
+| After lazy loading | 280866 | 89114 | 694 |
 
 The AgentPanel is emitted as a separate chunk. The main bundle grows by 669 bytes because lazy-loading support outweighs this small placeholder; no main-bundle reduction is claimed. Raw measurements and build logs are in `frontend/evidence/`. The existing build screenshot is historical and has different chunk hashes. `network-setup.png` shows Slow 3G configuration only; it does not prove an authenticated AgentPanel download.
 
 ## Task 5: hub cache measurements
 
-Recorded by the existing Postman collection using Newman 6.2.3 (Postman's command-line runner) on 8 December 2026; these are recorded evidence, not a new run during repository preparation.
+Recorded by the existing Postman collection using Newman 6.2.3 (Postman's command-line runner) on 8 December 2026; these measurements were rerun against this repository during implementation.
 
 | Sample | MISS ms | HIT ms |
 | --- | ---: | ---: |
-| 1 | 135 | 3 |
-| 2 | 141 | 2 |
-| 3 | 159 | 4 |
-| Average | 145 | 3 |
+| 1 | 122 | 2 |
+| 2 | 77 | 2 |
+| 3 | 128 | 3 |
+| Average | 109.00 | 2.33 |
 
-Cache hits averaged 142 ms less than misses in these samples because they avoided a MongoDB query. The cache TTL is 60 seconds; agent hub updates invalidate it. See `backend/evidence/verification.json` for the sanitized recorded results (60 API checks; 34 Postman requests and 76 assertions) and `backend/evidence/notification.txt` for the POST response preceding notification completion.
+Cache hits averaged 106.67 ms less than misses in these samples because they avoided a MongoDB query. The cache TTL is 60 seconds; agent hub updates invalidate it. See `backend/evidence/verification.json` for the sanitized recorded results (60 API checks; 34 Postman requests and 76 assertions) and `backend/evidence/notification.txt` for the POST response preceding notification completion.
 
 ## Scaling across three instances
 
@@ -98,3 +98,22 @@ Import `backend/postman/SwiftParcel.postman_collection.json` and its environment
 
 The required `24CE057_SetA_Report.pdf` is not present yet. Complete it with actual screenshots of populated My Parcels and filter, Postman booking 201 and a 400/409 response, current build output and authenticated AgentPanel download under Slow 3G, Postman X-Cache MISS/HIT headers, notification logs, and a saved Parcel in MongoDB Compass/Atlas.
 Submit the public repository URL and final commit SHA together with that PDF through the faculty form. Existing logs and measurements do not replace the required screenshots.
+
+
+## Current verification and viva notes
+
+The final source passed 12 unit/middleware tests, 60 live API checks, 34 Postman collection requests and 76 assertions. Database checks verified all three exact collection names, unique and compound indexes, all five parcel statuses, and idempotent seeding.
+Browser checks against this checkout verified customer/agent sign-in, populated cards, local filtering, booking a 2 kg express parcel for Rs 135, and the non-agent redirect. Actual screenshots are in frontend/evidence/my-parcels.jpg, booking.jpg and agent-panel.jpg.
+Testing used API port 5001 and preview port 4174 to avoid disrupting the existing app. Fresh-checkout defaults remain 5000 and 5173/4173. An optional FRONTEND_ORIGIN backend variable permits an alternate frontend origin.
+
+- Context shares auth without passing it through every component; the server still checks every protected request.
+- useEffect fetches data; AbortController cancels obsolete requests on unmount. finally clears loading.
+- map replaces a changed parcel; filter selects visible parcels without another request.
+- JWT is signed, not encrypted. bcrypt hashes passwords; select:false and a JSON transform keep hashes out of responses.
+- Middleware runs in registration order. Express 5 forwards async controller errors to the final error handler.
+- MongoDB updates include the old parcel status in their filter, so simultaneous status changes cannot both succeed.
+- The hub generation counter prevents an older database read from repopulating the cache after invalidation.
+- EventEmitter invokes listeners immediately, but the listener yields at its timer. The API does not await its promise.
+- The root .env.example is a backend template: copy it into backend/.env (or use backend/.env.example). The frontend has its own example containing only VITE_API_URL.
+
+Native Postman screenshot capture returned the wrong application window even after retrying. The successful Newman results are genuine CLI evidence, not substitutes for the required Postman screenshots. The PDF and remaining graphical evidence are still pending.

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useState } from "react";
 const AuthContext = createContext(null);
 function restoreSession() {
+  // sessionStorage preserves sign-in on refresh for this browser tab only.
   try {
     const saved = JSON.parse(sessionStorage.getItem("swiftparcel-auth"));
     return saved?.token && saved?.customer
@@ -12,6 +13,7 @@ function restoreSession() {
 }
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(restoreSession);
+  // Stable callbacks prevent consumers' effects from re-running unnecessarily.
   const login = useCallback(({ customer, token, role }) => {
     const next = {
       customer,
