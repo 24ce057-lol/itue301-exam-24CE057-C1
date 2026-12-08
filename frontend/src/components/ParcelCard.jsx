@@ -1,22 +1,9 @@
-// A presentational component: props come in, callbacks go out; no API calls here.
 const statusColors = {
   booked: { background: "var(--booked-bg)", color: "var(--booked-text)" },
-  "in-transit": {
-    background: "var(--transit-bg)",
-    color: "var(--transit-text)",
-  },
-  "out-for-delivery": {
-    background: "var(--delivery-bg)",
-    color: "var(--delivery-text)",
-  },
-  delivered: {
-    background: "var(--delivered-bg)",
-    color: "var(--delivered-text)",
-  },
-  cancelled: {
-    background: "var(--cancelled-bg)",
-    color: "var(--cancelled-text)",
-  },
+  "in-transit": { background: "var(--transit-bg)", color: "var(--transit-text)" },
+  "out-for-delivery": { background: "var(--delivery-bg)", color: "var(--delivery-text)" },
+  delivered: { background: "var(--delivered-bg)", color: "var(--delivered-text)" },
+  cancelled: { background: "var(--cancelled-bg)", color: "var(--cancelled-text)" },
 };
 export default function ParcelCard({
   trackingId,

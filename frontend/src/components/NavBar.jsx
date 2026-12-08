@@ -7,13 +7,14 @@ export default function NavBar() {
   return (
     <header className="navbar">
       <div className="nav-inner">
-        <Link className="brand" to={token ? "/my-parcels" : "/"}>
+        <Link className="brand" to={token ? ((role === "agent" || role === "admin") ? "/agent" : "/my-parcels") : "/"}>
           <span className="brand-icon">↗</span>SwiftParcel
           <span className="brand-dot">.</span>
         </Link>
         <nav aria-label="Main navigation">
           {token ? (
             <>
+              {role === "customer" && <>
               <Link
                 aria-current={pathname === "/my-parcels" ? "page" : undefined}
                 to="/my-parcels"
@@ -26,7 +27,8 @@ export default function NavBar() {
               >
                 Book a parcel
               </Link>
-              {role === "agent" && (
+              </>}
+              {(role === "agent" || role === "admin") && (
                 <Link
                   aria-current={pathname === "/agent" ? "page" : undefined}
                   to="/agent"
@@ -34,6 +36,7 @@ export default function NavBar() {
                   Agent panel
                 </Link>
               )}
+              <Link to="/profile" aria-current={pathname === "/profile" ? "page" : undefined}>Profile</Link>
               <span className="nav-name">{customer?.name}</span>
               <button
                 className="logout"

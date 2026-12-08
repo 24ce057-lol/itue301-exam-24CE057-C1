@@ -1,0 +1,4 @@
+Generated with the built-in image_gen tool. Original promotional imagery, not a photograph of an actual SwiftParcel employee or facility.
+
+Final prompt:
+Create a photorealistic wide cinematic website hero photograph, aspect ratio 3:2. An Indian courier in a plain red polo shirt carrying a neat cardboard parcel beside a white delivery van with a subtle red stripe, at a modern clean logistics warehouse loading bay in India. Professional commercial editorial photography, natural late afternoon daylight, realistic skin and hands, authentic cardboard texture. Courier and van on the RIGHT half of the composition, warehouse architecture and quiet darker shaded space on the LEFT to support white website headline text. Rich charcoal, white, warm neutral and red palette, polished but believable. No logos, no letters, no text, no watermarks, no UI. This is an original promotional image for SwiftParcel courier booking app.

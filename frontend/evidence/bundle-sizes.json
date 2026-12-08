@@ -2,21 +2,21 @@
   "unit": "bytes",
   "before": [
     {
-      "name": "index-BKUeubN5.js",
-      "bytes": 280197,
-      "gzipBytes": 88715
+      "name": "index-ClDMzxxT.js",
+      "bytes": 285910,
+      "gzipBytes": 89998
     }
   ],
   "after": [
     {
-      "name": "AgentPanel-vO7MraWW.js",
-      "bytes": 694,
-      "gzipBytes": 375
+      "name": "AgentPanel-CzWJXUZl.js",
+      "bytes": 988,
+      "gzipBytes": 489
     },
     {
-      "name": "index-C5ebtA7n.js",
-      "bytes": 280866,
-      "gzipBytes": 89114
+      "name": "index-KrYeJ-Fq.js",
+      "bytes": 286285,
+      "gzipBytes": 90312
     }
   ]
 }
