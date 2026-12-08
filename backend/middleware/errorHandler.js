@@ -4,7 +4,7 @@ module.exports = (err, req, res, next) => {
   let message = 'Internal server error';
   if (err.name === 'ValidationError') {
     status = 400;
-    message = Object.values(err.errors).map(e => e.message).join('; ');
+    message = Object.values(err.errors).map(error => error.message);
   } else if (err.code === 11000) {
     status = 409; message = 'A record with this unique value already exists';
   } else if (err.name === 'CastError') {

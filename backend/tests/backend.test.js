@@ -1,5 +1,6 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
+process.env.JWT_SECRET = 'swiftparcel-unit-test-secret-do-not-use-outside-tests';
 const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
 const { app } = require('../server');
@@ -84,6 +85,7 @@ test('Mongoose errors map to safe HTTP responses', () => {
     let status, body;
     handler(error, {}, { status(code) { status = code; return this; }, json(value) { body = value; } }, () => {});
     assert.equal(status, expected); assert.equal(body.success, false); assert.equal(body.stack, undefined);
+    if (error === validation) assert.ok(Array.isArray(body.message));
     if (expected === 500) assert.equal(body.message, 'Internal server error');
   }
 });
